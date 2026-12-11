@@ -67,10 +67,11 @@ tasks.named<JacocoReport>("jacocoTestReport") {
 		files(classDirectories.files.map {
 			fileTree(it) {
 				exclude(
-					"io/calist/backend/workout/entity/**",
-					"io/calist/backend/workout/repository/**",
-					"io/calist/backend/LoadDatabase.class",
-					"io/calist/backend/CalistioBackendApplication.class"
+					"app/calistio/backend/dto/**",
+					"app/calistio/backend/entity/**",
+					"app/calistio/backend/repository/**",
+					"app/calistio/backend/LoadDatabase.class",
+					"app/calistio/backend/CalistioBackendApplication.class"
 				)
 			}
 		})
