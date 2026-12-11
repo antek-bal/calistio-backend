@@ -1,9 +1,10 @@
 package io.calist.backend;
 
+import io.calist.backend.entity.*;
 import io.calist.backend.workout.entity.*;
-import io.calist.backend.workout.repository.ExerciseRepository;
-import io.calist.backend.workout.repository.MuscleRepository;
-import io.calist.backend.workout.repository.UserRepository;
+import io.calist.backend.repository.ExerciseRepository;
+import io.calist.backend.repository.MuscleRepository;
+import io.calist.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -27,7 +28,10 @@ class LoadDatabase {
       log.info(
           "Preloading "
               + repository.save(
-                  Exercise.builder().name("Push-up").description("Classic push-up").build()));
+                  Exercise.builder()
+                          .name("Push-up")
+                          .description("Classic push-up")
+                          .build()));
     };
   }
 
@@ -73,9 +77,6 @@ class LoadDatabase {
                       .password("password123")
                       .firstName("John")
                       .lastName("Doe")
-                      .gender(Gender.MALE)
-                      .heightCm(180)
-                      .weightKg(75)
                       .build()));
     };
   }
