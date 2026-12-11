@@ -1,1 +1,1 @@
-rootProject.name = "calist-backend"
+rootProject.name = "calistio-backend"
