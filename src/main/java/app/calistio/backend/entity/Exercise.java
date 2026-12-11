@@ -1,4 +1,4 @@
-package io.calist.backend.entity;
+package app.calistio.backend.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -13,9 +13,8 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class AppUser {
+public class Exercise {
   @Id @GeneratedValue private Long id;
-  private String username;
-  private String email;
-  private String password;
+  private String name;
+  private String description;
 }

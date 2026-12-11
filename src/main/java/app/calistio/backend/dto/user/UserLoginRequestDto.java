@@ -1,4 +1,4 @@
-package io.calist.backend.dto.user;
+package app.calistio.backend.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
 

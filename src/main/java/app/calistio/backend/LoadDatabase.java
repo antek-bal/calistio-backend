@@ -1,10 +1,11 @@
-package io.calist.backend;
+package app.calistio.backend;
 
+import app.calistio.backend.entity.*;
 import io.calist.backend.entity.*;
 import io.calist.backend.workout.entity.*;
-import io.calist.backend.repository.ExerciseRepository;
-import io.calist.backend.repository.MuscleRepository;
-import io.calist.backend.repository.UserRepository;
+import app.calistio.backend.repository.ExerciseRepository;
+import app.calistio.backend.repository.MuscleRepository;
+import app.calistio.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;

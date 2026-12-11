@@ -1,4 +1,4 @@
-package io.calist.backend.entity;
+package app.calistio.backend.entity;
 
 public enum UpperLower {
   UPPER,

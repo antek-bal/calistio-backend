@@ -1,6 +1,6 @@
-package io.calist.backend.repository;
+package app.calistio.backend.repository;
 
-import io.calist.backend.entity.Exercise;
+import app.calistio.backend.entity.Exercise;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ExerciseRepository extends JpaRepository<Exercise, Long> {}

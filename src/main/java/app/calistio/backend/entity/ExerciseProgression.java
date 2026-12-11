@@ -1,4 +1,4 @@
-package io.calist.backend.entity;
+package app.calistio.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
