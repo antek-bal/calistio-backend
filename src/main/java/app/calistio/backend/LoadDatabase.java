@@ -1,8 +1,6 @@
 package app.calistio.backend;
 
 import app.calistio.backend.entity.*;
-import io.calist.backend.entity.*;
-import io.calist.backend.workout.entity.*;
 import app.calistio.backend.repository.ExerciseRepository;
 import app.calistio.backend.repository.MuscleRepository;
 import app.calistio.backend.repository.UserRepository;
@@ -29,10 +27,7 @@ class LoadDatabase {
       log.info(
           "Preloading "
               + repository.save(
-                  Exercise.builder()
-                          .name("Push-up")
-                          .description("Classic push-up")
-                          .build()));
+                  Exercise.builder().name("Push-up").description("Classic push-up").build()));
     };
   }
 
@@ -76,8 +71,6 @@ class LoadDatabase {
                       .username("jdoe1")
                       .email("johndoe@example.com")
                       .password("password123")
-                      .firstName("John")
-                      .lastName("Doe")
                       .build()));
     };
   }
