@@ -18,5 +18,5 @@ public class ExerciseProgression {
 
   @ManyToOne
   @JoinColumn(name = "parent_exercise_id", nullable = false)
-  private Exercise parrentExercise;
+  private Exercise parentExercise;
 }
