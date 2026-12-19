@@ -1,8 +1,8 @@
 package app.calistio.backend.mapper;
 
+import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.dto.user.UserProfileDto;
 import app.calistio.backend.dto.user.UserPublicDto;
-import app.calistio.backend.dto.user.UserRegistrationRequestDto;
 import app.calistio.backend.entity.AppUser;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -23,7 +23,7 @@ public final class UserMapper {
     return new UserPublicDto(entity.getId(), entity.getUsername());
   }
 
-  public static AppUser toEntity(UserRegistrationRequestDto dto) {
+  public static AppUser toEntity(RegistrationRequestDto dto) {
     if (dto == null) {
       return null;
     }

@@ -1,15 +1,16 @@
 package app.calistio.backend.mapper;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
+import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.dto.user.UserProfileDto;
 import app.calistio.backend.dto.user.UserPublicDto;
-import app.calistio.backend.dto.user.UserRegistrationRequestDto;
 import app.calistio.backend.entity.AppUser;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Modifier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Modifier;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 class UserMapperTest {
 
@@ -109,7 +110,7 @@ class UserMapperTest {
   @DisplayName("Should return null when registration request dto is null")
   void toEntity_nullDto_returnsNull() {
     // given
-    UserRegistrationRequestDto dto = null;
+    RegistrationRequestDto dto = null;
 
     // when
     AppUser result = UserMapper.toEntity(dto);
@@ -122,8 +123,8 @@ class UserMapperTest {
   @DisplayName("Should map only username and email when registration request dto is valid")
   void toEntity_validDto_mapsUsernameAndEmailOnly() {
     // given
-    UserRegistrationRequestDto dto =
-        new UserRegistrationRequestDto("john_doe", "john@example.com", "secretPassword123");
+    RegistrationRequestDto dto =
+        new RegistrationRequestDto("john_doe", "john@example.com", "secretPassword123");
 
     // when
     AppUser result = UserMapper.toEntity(dto);
