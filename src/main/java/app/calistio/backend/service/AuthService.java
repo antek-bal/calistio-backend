@@ -3,7 +3,6 @@ package app.calistio.backend.service;
 import app.calistio.backend.dto.user.LoginRequestDto;
 import app.calistio.backend.dto.user.LoginResponseDto;
 import app.calistio.backend.dto.user.RegistrationRequestDto;
-import app.calistio.backend.dto.user.UserProfileDto;
 import app.calistio.backend.entity.AppUser;
 import app.calistio.backend.mapper.UserMapper;
 import app.calistio.backend.repository.UserRepository;
@@ -15,36 +14,37 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+  private final UserRepository userRepository;
+  private final PasswordEncoder passwordEncoder;
+  private final JwtService jwtService;
 
-    public UserProfileDto register(RegistrationRequestDto request) {
-        if (userRepository.existsByEmail(request.email())) {
-            throw new IllegalArgumentException("Email is already registered");
-        }
-        if (userRepository.existsByUsername(request.username())) {
-            throw new IllegalArgumentException("Username is already taken");
-        }
-
-        AppUser user = UserMapper.toEntity(request);
-        user.setPassword(passwordEncoder.encode(request.password()));
-
-        AppUser saved = userRepository.save(user);
-        return UserMapper.toProfileDto(saved);
+  public LoginResponseDto register(RegistrationRequestDto request) {
+    if (userRepository.existsByEmail(request.email())) {
+      throw new IllegalArgumentException("Email is already registered");
+    }
+    if (userRepository.existsByUsername(request.username())) {
+      throw new IllegalArgumentException("Username is already taken");
     }
 
-    public LoginResponseDto login(LoginRequestDto request) {
-        AppUser user =
-                userRepository
-                        .findByUsername(request.username())
-                        .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+    AppUser user = UserMapper.toEntity(request);
+    user.setPassword(passwordEncoder.encode(request.password()));
 
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new BadCredentialsException("Invalid username or password");
-        }
+    AppUser saved = userRepository.save(user);
+    String token = jwtService.generateToken(saved);
+    return new LoginResponseDto(token, "Bearer", UserMapper.toProfileDto(saved));
+  }
 
-        String token = jwtService.generateToken(user);
-        return new LoginResponseDto(token, "Bearer", UserMapper.toProfileDto(user));
+  public LoginResponseDto login(LoginRequestDto request) {
+    AppUser user =
+        userRepository
+            .findByUsername(request.username())
+            .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+    if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+      throw new BadCredentialsException("Invalid username or password");
     }
+
+    String token = jwtService.generateToken(user);
+    return new LoginResponseDto(token, "Bearer", UserMapper.toProfileDto(user));
+  }
 }
