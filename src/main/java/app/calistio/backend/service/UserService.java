@@ -1,6 +1,7 @@
 package app.calistio.backend.service;
 
 import app.calistio.backend.dto.user.LoginRequestDto;
+import app.calistio.backend.dto.user.LoginResponseDto;
 import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.dto.user.UserProfileDto;
 import app.calistio.backend.entity.AppUser;
@@ -11,13 +12,12 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 @RequiredArgsConstructor
 public class UserService {
   private final UserRepository userRepository;
   private final PasswordEncoder passwordEncoder;
+  private final JwtService jwtService;
 
   public UserProfileDto register(RegistrationRequestDto request) {
     if (userRepository.existsByEmail(request.email())) {
@@ -34,11 +34,21 @@ public class UserService {
     return UserMapper.toProfileDto(saved);
   }
 
-  public void login(LoginRequestDto request) {
-    Optional<AppUser> user = userRepository.findByUsername(request.username());
-    if (user.isEmpty()
-        || !user.get().getPassword().equals(passwordEncoder.encode(request.password()))) {
+  public LoginResponseDto login(LoginRequestDto request) {
+    AppUser user =
+        userRepository
+            .findByUsername(request.username())
+            .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+    if (!passwordEncoder.matches(request.password(), user.getPassword())) {
       throw new BadCredentialsException("Invalid username or password");
     }
+
+    String token = jwtService.generateToken(user);
+    return new LoginResponseDto(token, "Bearer", UserMapper.toProfileDto(user));
+  }
+
+  public UserProfileDto profile(AppUser user) {
+    return new UserProfileDto(user.getId(), user.getUsername(), user.getEmail());
   }
 }
