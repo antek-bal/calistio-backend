@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class ExerciseService {
   private final ExerciseRepository exerciseRepository;
-  private final ExerciseMapper exerciseMapper;
   private final ExerciseMuscleRepository exerciseMuscleRepository;
 
   @Transactional(readOnly = true)
