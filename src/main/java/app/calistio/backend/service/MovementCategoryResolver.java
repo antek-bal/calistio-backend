@@ -1,10 +1,12 @@
 package app.calistio.backend.service;
 
 import app.calistio.backend.entity.ExerciseMuscle;
+import app.calistio.backend.entity.Muscle;
 import app.calistio.backend.entity.MuscleRole;
 import app.calistio.backend.entity.PushPull;
 import java.util.Collection;
 import java.util.EnumSet;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -17,9 +19,13 @@ public class MovementCategoryResolver {
 
     EnumSet<PushPull> primaryCategories = EnumSet.noneOf(PushPull.class);
     exerciseMuscles.stream()
+        .filter(Objects::nonNull)
         .filter(em -> em.getMuscleRole() == MuscleRole.PRIMARY) // only primary muscles
-        .forEach(
-            pm -> primaryCategories.add(pm.getMuscle().getPushPull())); // only unique categories
+        .map(ExerciseMuscle::getMuscle)
+        .filter(Objects::nonNull)
+        .map(Muscle::getPushPull)
+        .filter(Objects::nonNull)
+        .forEach(primaryCategories::add);
 
     if (primaryCategories.size() == 1) {
       return primaryCategories.iterator().next(); // first element
