@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("api/users")
 @RequiredArgsConstructor
 public class UserController {
-  private UserService userService;
+  private final UserService userService;
 
   @GetMapping("/me")
   public ResponseEntity<UserProfileDto> getUser(AppUser user) {
