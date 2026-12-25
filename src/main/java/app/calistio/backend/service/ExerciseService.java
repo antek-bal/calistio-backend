@@ -26,7 +26,7 @@ public class ExerciseService {
     List<Exercise> exercises = exerciseRepository.findAll();
 
     Map<Long, List<ExerciseMuscle>> musclesByExercisesId =
-        exerciseMuscleRepository.findAll().stream()
+        exerciseMuscleRepository.findAllWithMuscleAndExercise().stream()
             .collect(Collectors.groupingBy(em -> em.getExercise().getId()));
 
     return exercises.stream()
