@@ -4,6 +4,8 @@ import app.calistio.backend.dto.user.LoginRequestDto;
 import app.calistio.backend.dto.user.LoginResponseDto;
 import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.entity.AppUser;
+import app.calistio.backend.exception.BadRequestException;
+import app.calistio.backend.exception.ConflictException;
 import app.calistio.backend.mapper.UserMapper;
 import app.calistio.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +22,10 @@ public class AuthService {
 
   public LoginResponseDto register(RegistrationRequestDto request) {
     if (userRepository.existsByEmail(request.email())) {
-      throw new IllegalArgumentException("Email is already registered");
+      throw new ConflictException("Email is already registered");
     }
     if (userRepository.existsByUsername(request.username())) {
-      throw new IllegalArgumentException("Username is already taken");
+      throw new ConflictException("Username is already taken");
     }
 
     AppUser user = UserMapper.toEntity(request);
@@ -41,7 +43,7 @@ public class AuthService {
             .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
     if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-      throw new BadCredentialsException("Invalid username or password");
+      throw new BadRequestException("Invalid username or password");
     }
 
     String token = jwtService.generateToken(user);
