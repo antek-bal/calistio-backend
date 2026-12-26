@@ -4,12 +4,11 @@ import app.calistio.backend.dto.user.LoginRequestDto;
 import app.calistio.backend.dto.user.LoginResponseDto;
 import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.entity.AppUser;
-import app.calistio.backend.exception.BadRequestException;
+import app.calistio.backend.exception.BadCredentialsException;
 import app.calistio.backend.exception.ConflictException;
 import app.calistio.backend.mapper.UserMapper;
 import app.calistio.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -43,7 +42,7 @@ public class AuthService {
             .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
     if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-      throw new BadRequestException("Invalid username or password");
+      throw new BadCredentialsException("Invalid username or password");
     }
 
     String token = jwtService.generateToken(user);

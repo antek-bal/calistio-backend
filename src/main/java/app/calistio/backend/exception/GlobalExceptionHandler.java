@@ -1,9 +1,6 @@
 package app.calistio.backend.exception;
 
 import app.calistio.backend.dto.error.ErrorResponse;
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +9,10 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
@@ -34,6 +35,11 @@ public class GlobalExceptionHandler {
   @ExceptionHandler({ForbiddenException.class, AccessDeniedException.class})
   public ResponseEntity<ErrorResponse> handleForbidden(RuntimeException ex) {
     return buildResponse(HttpStatus.FORBIDDEN, ex.getMessage());
+  }
+
+  @ExceptionHandler(BadCredentialsException.class)
+  public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException ex) {
+    return buildResponse(HttpStatus.UNAUTHORIZED, ex.getMessage());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
