@@ -6,10 +6,7 @@ import app.calistio.backend.service.ExerciseService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/exercises")
@@ -18,8 +15,10 @@ public class ExerciseController {
   private final ExerciseService exerciseService;
 
   @GetMapping
-  public ResponseEntity<List<ExerciseSummaryDto>> getAllExercises() {
-    List<ExerciseSummaryDto> exercises = exerciseService.findAll();
+  public ResponseEntity<List<ExerciseSummaryDto>> getExercises(
+      @RequestParam(required = false) Long muscleId) {
+    List<ExerciseSummaryDto> exercises =
+        (muscleId != null) ? exerciseService.findByMuscleId(muscleId) : exerciseService.findAll();
     return ResponseEntity.ok(exercises);
   }
 

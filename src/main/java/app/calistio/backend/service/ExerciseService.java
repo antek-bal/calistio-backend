@@ -8,12 +8,13 @@ import app.calistio.backend.exception.ResourceNotFoundException;
 import app.calistio.backend.mapper.ExerciseMapper;
 import app.calistio.backend.repository.ExerciseMuscleRepository;
 import app.calistio.backend.repository.ExerciseRepository;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -47,5 +48,21 @@ public class ExerciseService {
         exerciseMuscleRepository.findAllByExerciseIdWithMuscle(exercise.getId());
 
     return ExerciseMapper.toExerciseDetailsDto(exercise, exerciseMuscles);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ExerciseSummaryDto> findByMuscleId(Long muscleId) {
+    Map<Long, List<ExerciseMuscle>> musclesByExerciseId =
+        exerciseMuscleRepository.findAllWithMuscleAndExercise().stream()
+            .collect(Collectors.groupingBy(em -> em.getExercise().getId()));
+
+    return exerciseRepository.findAll().stream()
+        .filter(exercise ->
+            musclesByExerciseId.getOrDefault(exercise.getId(), List.of()).stream()
+                .anyMatch(em -> em.getMuscle().getId().equals(muscleId)))
+        .map(exercise ->
+            ExerciseMapper.toExerciseSummaryDto(
+                exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
+        .toList();
   }
 }
