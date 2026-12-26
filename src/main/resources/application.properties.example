@@ -1,6 +1,7 @@
-spring.application.name=calist-backend
+spring.application.name=calistio-backend
 
 spring.datasource.url=jdbc:postgresql://localhost:5432/calistio_db
+# Change username and password to your local PostgreSQL credentials
 spring.datasource.username=YOUR_USERNAME // change this
 spring.datasource.password=YOUR_PASSWORD // change this
 spring.datasource.driver-class-name=org.postgresql.Driver
@@ -8,3 +9,7 @@ spring.datasource.driver-class-name=org.postgresql.Driver
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
+
+# Generate a 256-bit Base64 secret, e.g.: openssl rand -base64 32
+security.jwt.secret=YOUR_SECRET
+security.jwt.expiration-hours=24

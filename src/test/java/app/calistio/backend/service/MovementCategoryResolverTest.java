@@ -8,7 +8,9 @@ import app.calistio.backend.entity.MuscleRole;
 import app.calistio.backend.entity.PushPull;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
@@ -148,6 +150,98 @@ class MovementCategoryResolverTest {
   void resolve_setCollection_returnsCategory() {
     // given
     Set<ExerciseMuscle> exerciseMuscles = Set.of(em(MuscleRole.PRIMARY, PushPull.CORE));
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isEqualTo(PushPull.CORE);
+  }
+
+  @Test
+  @DisplayName("Should return null when collection contains only null elements")
+  void resolve_onlyNullElements_returnsNull() {
+    // given
+    Collection<ExerciseMuscle> exerciseMuscles = Collections.singletonList(null);
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isNull();
+  }
+
+  @Test
+  @DisplayName("Should ignore null elements when resolving a valid primary muscle")
+  void resolve_nullElementWithValidPrimary_ignoresNullAndReturnsCategory() {
+    // given
+    List<ExerciseMuscle> exerciseMuscles =
+        Arrays.asList(null, em(MuscleRole.PRIMARY, PushPull.PUSH));
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isEqualTo(PushPull.PUSH);
+  }
+
+  @Test
+  @DisplayName("Should ignore ExerciseMuscle with null muscleRole")
+  void resolve_nullMuscleRole_returnsNull() {
+    // given
+    List<ExerciseMuscle> exerciseMuscles = List.of(em(null, PushPull.PUSH));
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isNull();
+  }
+
+  @Test
+  @DisplayName("Should ignore primary ExerciseMuscle with null muscle")
+  void resolve_primaryWithNullMuscle_returnsNull() {
+    // given
+    ExerciseMuscle exerciseMuscle = new ExerciseMuscle();
+    exerciseMuscle.setMuscleRole(MuscleRole.PRIMARY);
+    exerciseMuscle.setMuscle(null);
+    List<ExerciseMuscle> exerciseMuscles = List.of(exerciseMuscle);
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isNull();
+  }
+
+  @Test
+  @DisplayName("Should ignore primary ExerciseMuscle whose muscle has null pushPull")
+  void resolve_primaryWithNullPushPull_returnsNull() {
+    // given
+    List<ExerciseMuscle> exerciseMuscles = List.of(em(MuscleRole.PRIMARY, null));
+
+    // when
+    PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
+
+    // then
+    assertThat(result).isNull();
+  }
+
+  @Test
+  @DisplayName("Should ignore mixed invalid entries and return single valid primary category")
+  void resolve_mixedInvalidEntriesWithValidPrimary_returnsValidCategory() {
+    // given
+    ExerciseMuscle nullMuscle = new ExerciseMuscle();
+    nullMuscle.setMuscleRole(MuscleRole.PRIMARY);
+    nullMuscle.setMuscle(null);
+
+    List<ExerciseMuscle> exerciseMuscles =
+        Arrays.asList(
+            null,
+            nullMuscle,
+            em(MuscleRole.PRIMARY, null),
+            em(null, PushPull.PUSH),
+            em(MuscleRole.PRIMARY, PushPull.CORE));
 
     // when
     PushPull result = MovementCategoryResolver.resolve(exerciseMuscles);
