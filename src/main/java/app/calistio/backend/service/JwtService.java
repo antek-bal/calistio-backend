@@ -1,6 +1,8 @@
 package app.calistio.backend.service;
 
 import app.calistio.backend.entity.AppUser;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -33,5 +35,26 @@ public class JwtService {
         .expiration(Date.from(now.plus(expirationHours, ChronoUnit.HOURS)))
         .signWith(signingKey)
         .compact();
+  }
+
+  public String extractUsername(String token) {
+    return extractAllClaims(token).getSubject();
+  }
+
+  public Long extractUserId(String token) {
+    return extractAllClaims(token).get("userId", Long.class);
+  }
+
+  public boolean isTokenValid(String token) {
+    try {
+      extractAllClaims(token);
+      return true;
+    } catch (JwtException | IllegalArgumentException ex) {
+      return false;
+    }
+  }
+
+  private Claims extractAllClaims(String token) {
+    return Jwts.parser().verifyWith(signingKey).build().parseSignedClaims(token).getPayload();
   }
 }
