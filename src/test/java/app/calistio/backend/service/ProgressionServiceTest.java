@@ -268,18 +268,14 @@ class ProgressionServiceTest {
     when(exerciseProgressionRepository.findAll())
         .thenReturn(
             List.of(
-                edge(root, target),
-                edge(root, sibling),
-                edge(unrelatedParent, unrelatedChild)));
+                edge(root, target), edge(root, sibling), edge(unrelatedParent, unrelatedChild)));
     when(exerciseMuscleRepository.findAllWithMuscleAndExercise()).thenReturn(List.of());
 
     // when
     ProgressionGraphDto graph = progressionService.getProgressionForExercise(2L);
 
     // then
-    assertThat(graph.nodes())
-        .extracting(ProgressionNodeDto::exerciseId)
-        .containsExactly(1L, 2L);
+    assertThat(graph.nodes()).extracting(ProgressionNodeDto::exerciseId).containsExactly(1L, 2L);
     assertThat(graph.edges()).containsExactly(new ProgressionEdgeDto(1L, 2L));
   }
 
@@ -299,9 +295,7 @@ class ProgressionServiceTest {
     ProgressionGraphDto graph = progressionService.getProgressionForExercise(1L);
 
     // then
-    assertThat(graph.nodes())
-        .extracting(ProgressionNodeDto::exerciseId)
-        .containsExactly(1L, 2L);
+    assertThat(graph.nodes()).extracting(ProgressionNodeDto::exerciseId).containsExactly(1L, 2L);
     assertThat(graph.edges())
         .containsExactly(new ProgressionEdgeDto(1L, 2L), new ProgressionEdgeDto(2L, 1L));
   }

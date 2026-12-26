@@ -25,4 +25,3 @@ public class ProgressionController {
     return ResponseEntity.ok(progressionService.getProgressionForExercise(exerciseId));
   }
 }
-

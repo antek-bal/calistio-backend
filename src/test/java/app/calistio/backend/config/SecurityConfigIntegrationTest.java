@@ -230,11 +230,7 @@ class SecurityConfigIntegrationTest {
   @DisplayName("Should permit non-/api/** paths without authentication")
   void nonApiPath_withoutToken_isNotBlockedBySecurity() throws Exception {
     int statusCode =
-        mockMvc
-            .perform(get("/non-existent-public-route"))
-            .andReturn()
-            .getResponse()
-            .getStatus();
+        mockMvc.perform(get("/non-existent-public-route")).andReturn().getResponse().getStatus();
 
     assertThat(statusCode).isNotIn(401, 403);
   }

@@ -134,8 +134,7 @@ class ExerciseServiceTest {
                 "Standard push-up",
                 PushPull.PUSH,
                 List.of(
-                    new ExerciseMuscleDto(
-                        10L, "Chest", MuscleRole.PRIMARY, EngagementType.DYNAMIC),
+                    new ExerciseMuscleDto(10L, "Chest", MuscleRole.PRIMARY, EngagementType.DYNAMIC),
                     new ExerciseMuscleDto(
                         20L, "Abs", MuscleRole.SECONDARY, EngagementType.ISOMETRIC))));
   }

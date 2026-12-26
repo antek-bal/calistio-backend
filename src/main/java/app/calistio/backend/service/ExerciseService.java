@@ -8,13 +8,12 @@ import app.calistio.backend.exception.ResourceNotFoundException;
 import app.calistio.backend.mapper.ExerciseMapper;
 import app.calistio.backend.repository.ExerciseMuscleRepository;
 import app.calistio.backend.repository.ExerciseRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor

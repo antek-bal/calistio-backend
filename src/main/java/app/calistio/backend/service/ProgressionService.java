@@ -38,10 +38,9 @@ public class ProgressionService {
 
     List<ProgressionNodeDto> nodes =
         exercises.stream()
-            .map(
-                exercise ->
-                    ExerciseMapper.toProgressionNodeDto(
-                        exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
+            .map(exercise ->
+                ExerciseMapper.toProgressionNodeDto(
+                    exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
             .toList();
 
     return ExerciseMapper.toProgressionGraphDto(nodes, progressions);
@@ -74,10 +73,9 @@ public class ProgressionService {
 
     List<ExerciseProgression> relevantEdges =
         progressions.stream()
-            .filter(
-                p ->
-                    relevantIds.contains(p.getParentExercise().getId())
-                        && relevantIds.contains(p.getExercise().getId()))
+            .filter(p ->
+                relevantIds.contains(p.getParentExercise().getId())
+                    && relevantIds.contains(p.getExercise().getId()))
             .toList();
 
     Map<Long, List<ExerciseMuscle>> musclesByExerciseId = loadMusclesByExerciseId();
@@ -85,10 +83,9 @@ public class ProgressionService {
     List<ProgressionNodeDto> nodes =
         exercises.stream()
             .filter(exercise -> relevantIds.contains(exercise.getId()))
-            .map(
-                exercise ->
-                    ExerciseMapper.toProgressionNodeDto(
-                        exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
+            .map(exercise ->
+                ExerciseMapper.toProgressionNodeDto(
+                    exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
             .toList();
 
     return ExerciseMapper.toProgressionGraphDto(nodes, relevantEdges);
@@ -99,8 +96,7 @@ public class ProgressionService {
         .collect(Collectors.groupingBy(em -> em.getExercise().getId()));
   }
 
-  private void collectReachable(
-      Long startId, Map<Long, List<Long>> adjacency, Set<Long> visited) {
+  private void collectReachable(Long startId, Map<Long, List<Long>> adjacency, Set<Long> visited) {
     Deque<Long> queue = new ArrayDeque<>();
     queue.add(startId);
 
@@ -114,4 +110,3 @@ public class ProgressionService {
     }
   }
 }
-

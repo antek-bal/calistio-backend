@@ -1,16 +1,15 @@
 package app.calistio.backend.mapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import app.calistio.backend.dto.user.RegistrationRequestDto;
 import app.calistio.backend.dto.user.UserProfileDto;
 import app.calistio.backend.dto.user.UserPublicDto;
 import app.calistio.backend.entity.AppUser;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class UserMapperTest {
 
