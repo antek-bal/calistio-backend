@@ -30,6 +30,7 @@ public final class ExerciseMapper {
         entity.getId(),
         entity.getName(),
         entity.getDescription(),
+        entity.getDifficulty(),
         MovementCategoryResolver.resolve(exerciseMuscles),
         exerciseMusclesDto);
   }
@@ -37,13 +38,19 @@ public final class ExerciseMapper {
   public static ExerciseSummaryDto toExerciseSummaryDto(
       Exercise entity, Collection<ExerciseMuscle> exerciseMuscles) {
     return new ExerciseSummaryDto(
-        entity.getId(), entity.getName(), MovementCategoryResolver.resolve(exerciseMuscles));
+        entity.getId(),
+        entity.getName(),
+        entity.getDifficulty(),
+        MovementCategoryResolver.resolve(exerciseMuscles));
   }
 
   public static ProgressionNodeDto toProgressionNodeDto(
       Exercise entity, Collection<ExerciseMuscle> exerciseMuscles) {
     return new ProgressionNodeDto(
-        entity.getId(), entity.getName(), MovementCategoryResolver.resolve(exerciseMuscles));
+        entity.getId(),
+        entity.getName(),
+        entity.getDifficulty(),
+        MovementCategoryResolver.resolve(exerciseMuscles));
   }
 
   public static ProgressionEdgeDto toProgressionEdgeDto(ExerciseProgression progression) {

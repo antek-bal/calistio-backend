@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import app.calistio.backend.dto.progression.ProgressionEdgeDto;
 import app.calistio.backend.dto.progression.ProgressionGraphDto;
 import app.calistio.backend.dto.progression.ProgressionNodeDto;
+import app.calistio.backend.entity.Difficulty;
 import app.calistio.backend.entity.EngagementType;
 import app.calistio.backend.entity.Exercise;
 import app.calistio.backend.entity.ExerciseMuscle;
@@ -41,7 +42,11 @@ class ProgressionServiceTest {
   @InjectMocks private ProgressionService progressionService;
 
   private static Exercise exercise(Long id, String name) {
-    return Exercise.builder().id(id).name(name).build();
+    return exercise(id, name, null);
+  }
+
+  private static Exercise exercise(Long id, String name, Difficulty difficulty) {
+    return Exercise.builder().id(id).name(name).difficulty(difficulty).build();
   }
 
   private static Muscle muscle(Long id, String name, PushPull pushPull) {
@@ -65,9 +70,9 @@ class ProgressionServiceTest {
   @DisplayName("Should return full graph with all nodes and edges")
   void getFullGraph_withExercisesMusclesAndEdges_returnsFullGraph() {
     // given
-    Exercise e1 = exercise(1L, "Incline Push-up");
-    Exercise e2 = exercise(2L, "Push-up");
-    Exercise e3 = exercise(3L, "Isolated Exercise");
+    Exercise e1 = exercise(1L, "Incline Push-up", Difficulty.FOUNDATION);
+    Exercise e2 = exercise(2L, "Push-up", Difficulty.BEGINNER);
+    Exercise e3 = exercise(3L, "Isolated Exercise", null);
     Muscle chest = muscle(10L, "Chest", PushPull.PUSH);
 
     when(exerciseRepository.findAll()).thenReturn(List.of(e1, e2, e3));
@@ -81,9 +86,9 @@ class ProgressionServiceTest {
     // then
     assertThat(graph.nodes())
         .containsExactly(
-            new ProgressionNodeDto(1L, "Incline Push-up", PushPull.PUSH),
-            new ProgressionNodeDto(2L, "Push-up", PushPull.PUSH),
-            new ProgressionNodeDto(3L, "Isolated Exercise", null));
+            new ProgressionNodeDto(1L, "Incline Push-up", Difficulty.FOUNDATION, PushPull.PUSH),
+            new ProgressionNodeDto(2L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH),
+            new ProgressionNodeDto(3L, "Isolated Exercise", null, null));
     assertThat(graph.edges()).containsExactly(new ProgressionEdgeDto(1L, 2L));
   }
 
@@ -116,7 +121,7 @@ class ProgressionServiceTest {
     ProgressionGraphDto graph = progressionService.getFullGraph();
 
     // then
-    assertThat(graph.nodes()).containsExactly(new ProgressionNodeDto(1L, "Plank", null));
+    assertThat(graph.nodes()).containsExactly(new ProgressionNodeDto(1L, "Plank", null, null));
     assertThat(graph.edges()).isEmpty();
   }
 
@@ -140,7 +145,7 @@ class ProgressionServiceTest {
   @DisplayName("Should return single node and empty edges for isolated exercise")
   void getProgressionForExercise_isolatedExercise_returnsOnlyThatNode() {
     // given
-    Exercise isolated = exercise(5L, "Plank");
+    Exercise isolated = exercise(5L, "Plank", Difficulty.BEGINNER);
     Exercise e10 = exercise(10L, "Row");
     Exercise e11 = exercise(11L, "Pull-up");
     Muscle core = muscle(1L, "Abs", PushPull.CORE);
@@ -155,7 +160,8 @@ class ProgressionServiceTest {
     ProgressionGraphDto graph = progressionService.getProgressionForExercise(5L);
 
     // then
-    assertThat(graph.nodes()).containsExactly(new ProgressionNodeDto(5L, "Plank", PushPull.CORE));
+    assertThat(graph.nodes())
+        .containsExactly(new ProgressionNodeDto(5L, "Plank", Difficulty.BEGINNER, PushPull.CORE));
     assertThat(graph.edges()).isEmpty();
   }
 
@@ -164,10 +170,10 @@ class ProgressionServiceTest {
       "Should collect ancestors and descendants for linear chain while excluding unrelated")
   void getProgressionForExercise_linearChain_returnsConnectedComponent() {
     // given
-    Exercise e1 = exercise(1L, "Wall Push-up");
-    Exercise e2 = exercise(2L, "Incline Push-up");
-    Exercise e3 = exercise(3L, "Push-up");
-    Exercise e4 = exercise(4L, "Diamond Push-up");
+    Exercise e1 = exercise(1L, "Wall Push-up", Difficulty.FOUNDATION);
+    Exercise e2 = exercise(2L, "Incline Push-up", Difficulty.FOUNDATION);
+    Exercise e3 = exercise(3L, "Push-up", Difficulty.BEGINNER);
+    Exercise e4 = exercise(4L, "Diamond Push-up", Difficulty.INTERMEDIATE);
     Exercise e10 = exercise(10L, "Tuck FL");
     Exercise e11 = exercise(11L, "Full FL");
     Muscle chest = muscle(100L, "Chest", PushPull.PUSH);
@@ -186,10 +192,10 @@ class ProgressionServiceTest {
     ProgressionGraphDto middleGraph = progressionService.getProgressionForExercise(2L);
     assertThat(middleGraph.nodes())
         .containsExactly(
-            new ProgressionNodeDto(1L, "Wall Push-up", PushPull.PUSH),
-            new ProgressionNodeDto(2L, "Incline Push-up", null),
-            new ProgressionNodeDto(3L, "Push-up", PushPull.PUSH),
-            new ProgressionNodeDto(4L, "Diamond Push-up", null));
+            new ProgressionNodeDto(1L, "Wall Push-up", Difficulty.FOUNDATION, PushPull.PUSH),
+            new ProgressionNodeDto(2L, "Incline Push-up", Difficulty.FOUNDATION, null),
+            new ProgressionNodeDto(3L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH),
+            new ProgressionNodeDto(4L, "Diamond Push-up", Difficulty.INTERMEDIATE, null));
     assertThat(middleGraph.edges())
         .containsExactly(
             new ProgressionEdgeDto(1L, 2L),

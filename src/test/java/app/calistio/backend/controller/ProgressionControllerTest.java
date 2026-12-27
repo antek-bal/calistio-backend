@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.calistio.backend.dto.progression.ProgressionEdgeDto;
 import app.calistio.backend.dto.progression.ProgressionGraphDto;
 import app.calistio.backend.dto.progression.ProgressionNodeDto;
+import app.calistio.backend.entity.Difficulty;
 import app.calistio.backend.entity.PushPull;
 import app.calistio.backend.exception.GlobalExceptionHandler;
 import app.calistio.backend.exception.ResourceNotFoundException;
@@ -45,8 +46,8 @@ class ProgressionControllerTest {
     ProgressionGraphDto graph =
         new ProgressionGraphDto(
             List.of(
-                new ProgressionNodeDto(1L, "Incline Push-up", PushPull.PUSH),
-                new ProgressionNodeDto(2L, "Push-up", PushPull.PUSH)),
+                new ProgressionNodeDto(1L, "Incline Push-up", Difficulty.FOUNDATION, PushPull.PUSH),
+                new ProgressionNodeDto(2L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)),
             List.of(new ProgressionEdgeDto(1L, 2L)));
     when(progressionService.getFullGraph()).thenReturn(graph);
 
@@ -57,7 +58,9 @@ class ProgressionControllerTest {
         .andExpect(jsonPath("$.nodes.length()").value(2))
         .andExpect(jsonPath("$.nodes[0].exerciseId").value(1))
         .andExpect(jsonPath("$.nodes[0].name").value("Incline Push-up"))
+        .andExpect(jsonPath("$.nodes[0].difficulty").value("FOUNDATION"))
         .andExpect(jsonPath("$.nodes[0].movementCategory").value("PUSH"))
+        .andExpect(jsonPath("$.nodes[1].difficulty").value("BEGINNER"))
         .andExpect(jsonPath("$.edges.length()").value(1))
         .andExpect(jsonPath("$.edges[0].parentExerciseId").value(1))
         .andExpect(jsonPath("$.edges[0].exerciseId").value(2));
@@ -86,7 +89,8 @@ class ProgressionControllerTest {
     // given
     ProgressionGraphDto subgraph =
         new ProgressionGraphDto(
-            List.of(new ProgressionNodeDto(2L, "Push-up", PushPull.PUSH)), List.of());
+            List.of(new ProgressionNodeDto(2L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)),
+            List.of());
     when(progressionService.getProgressionForExercise(2L)).thenReturn(subgraph);
 
     // when / then
@@ -95,6 +99,7 @@ class ProgressionControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.nodes.length()").value(1))
         .andExpect(jsonPath("$.nodes[0].exerciseId").value(2))
+        .andExpect(jsonPath("$.nodes[0].difficulty").value("BEGINNER"))
         .andExpect(jsonPath("$.edges.length()").value(0));
 
     verify(progressionService).getProgressionForExercise(2L);

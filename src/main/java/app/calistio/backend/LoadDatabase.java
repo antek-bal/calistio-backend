@@ -23,11 +23,16 @@ class LoadDatabase {
                   Exercise.builder()
                       .name("Pull-up")
                       .description("Classic pull-up with overhand grip")
+                      .difficulty(Difficulty.INTERMEDIATE)
                       .build()));
       log.info(
           "Preloading "
               + repository.save(
-                  Exercise.builder().name("Push-up").description("Classic push-up").build()));
+                  Exercise.builder()
+                      .name("Push-up")
+                      .description("Classic push-up")
+                      .difficulty(Difficulty.BEGINNER)
+                      .build()));
     };
   }
 
