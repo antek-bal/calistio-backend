@@ -11,7 +11,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ExerciseMuscle {
   @Id @GeneratedValue private Long id;
+
+  @Enumerated(EnumType.STRING)
   private EngagementType engagementType;
+
+  @Enumerated(EnumType.STRING)
   private MuscleRole muscleRole;
 
   @ManyToOne
