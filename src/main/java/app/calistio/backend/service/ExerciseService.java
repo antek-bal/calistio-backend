@@ -4,6 +4,7 @@ import app.calistio.backend.dto.exercise.ExerciseDetailsDto;
 import app.calistio.backend.dto.exercise.ExerciseSummaryDto;
 import app.calistio.backend.entity.Exercise;
 import app.calistio.backend.entity.ExerciseMuscle;
+import app.calistio.backend.entity.MuscleRole;
 import app.calistio.backend.exception.ResourceNotFoundException;
 import app.calistio.backend.mapper.ExerciseMapper;
 import app.calistio.backend.repository.ExerciseMuscleRepository;
@@ -51,6 +52,11 @@ public class ExerciseService {
 
   @Transactional(readOnly = true)
   public List<ExerciseSummaryDto> findByMuscleId(Long muscleId) {
+    return findByMuscleId(muscleId, null);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ExerciseSummaryDto> findByMuscleId(Long muscleId, MuscleRole role) {
     Map<Long, List<ExerciseMuscle>> musclesByExerciseId =
         exerciseMuscleRepository.findAllWithMuscleAndExercise().stream()
             .collect(Collectors.groupingBy(em -> em.getExercise().getId()));
@@ -58,7 +64,9 @@ public class ExerciseService {
     return exerciseRepository.findAll().stream()
         .filter(exercise ->
             musclesByExerciseId.getOrDefault(exercise.getId(), List.of()).stream()
-                .anyMatch(em -> em.getMuscle().getId().equals(muscleId)))
+                .anyMatch(em ->
+                    em.getMuscle().getId().equals(muscleId)
+                        && (role == null || em.getMuscleRole() == role)))
         .map(exercise ->
             ExerciseMapper.toExerciseSummaryDto(
                 exercise, musclesByExerciseId.getOrDefault(exercise.getId(), List.of())))
