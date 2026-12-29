@@ -8,6 +8,7 @@ import app.calistio.backend.dto.exercise.ExerciseSummaryDto;
 import app.calistio.backend.dto.progression.ProgressionEdgeDto;
 import app.calistio.backend.dto.progression.ProgressionGraphDto;
 import app.calistio.backend.dto.progression.ProgressionNodeDto;
+import app.calistio.backend.entity.Difficulty;
 import app.calistio.backend.entity.EngagementType;
 import app.calistio.backend.entity.Exercise;
 import app.calistio.backend.entity.ExerciseMuscle;
@@ -28,7 +29,17 @@ import org.junit.jupiter.params.provider.EnumSource;
 class ExerciseMapperTest {
 
   private static Exercise exercise(Long id, String name, String description) {
-    return Exercise.builder().id(id).name(name).description(description).build();
+    return exercise(id, name, description, null);
+  }
+
+  private static Exercise exercise(
+      Long id, String name, String description, Difficulty difficulty) {
+    return Exercise.builder()
+        .id(id)
+        .name(name)
+        .description(description)
+        .difficulty(difficulty)
+        .build();
   }
 
   private static Muscle muscle(Long id, String name, PushPull pushPull, UpperLower upperLower) {
@@ -56,7 +67,7 @@ class ExerciseMapperTest {
   @DisplayName("Should map exercise details, movement category and muscles when valid")
   void toExerciseDetailsDto_validEntityAndMuscles_returnsMappedDetailsDto() {
     // given
-    Exercise entity = exercise(1L, "Push-up", "Standard bodyweight push-up");
+    Exercise entity = exercise(1L, "Push-up", "Standard bodyweight push-up", Difficulty.BEGINNER);
     Muscle chest = muscle(10L, "Pectoralis Major", PushPull.PUSH, UpperLower.UPPER);
     Muscle abs = muscle(20L, "Rectus Abdominis", PushPull.CORE, UpperLower.CORE);
     List<ExerciseMuscle> muscles =
@@ -72,6 +83,7 @@ class ExerciseMapperTest {
     assertThat(result.id()).isEqualTo(1L);
     assertThat(result.name()).isEqualTo("Push-up");
     assertThat(result.description()).isEqualTo("Standard bodyweight push-up");
+    assertThat(result.difficulty()).isEqualTo(Difficulty.BEGINNER);
     assertThat(result.movementCategory()).isEqualTo(PushPull.PUSH);
     assertThat(result.muscles())
         .containsExactly(
@@ -95,6 +107,7 @@ class ExerciseMapperTest {
     assertThat(result.id()).isEqualTo(2L);
     assertThat(result.name()).isEqualTo("Plank");
     assertThat(result.description()).isEqualTo("Isometric core hold");
+    assertThat(result.difficulty()).isNull();
     assertThat(result.movementCategory()).isNull();
     assertThat(result.muscles()).isEmpty();
   }
@@ -167,7 +180,7 @@ class ExerciseMapperTest {
   @DisplayName("Should map summary dto with resolved category for single primary muscle")
   void toExerciseSummaryDto_singlePrimaryMuscle_returnsSummaryWithCategory(PushPull category) {
     // given
-    Exercise entity = exercise(6L, "Test Exercise", "Description");
+    Exercise entity = exercise(6L, "Test Exercise", "Description", Difficulty.INTERMEDIATE);
     Muscle primary = muscle(14L, "Primary Muscle", category, UpperLower.UPPER);
     List<ExerciseMuscle> muscles =
         List.of(exerciseMuscle(primary, MuscleRole.PRIMARY, EngagementType.DYNAMIC));
@@ -179,6 +192,7 @@ class ExerciseMapperTest {
     assertThat(result).isNotNull();
     assertThat(result.id()).isEqualTo(6L);
     assertThat(result.name()).isEqualTo("Test Exercise");
+    assertThat(result.difficulty()).isEqualTo(Difficulty.INTERMEDIATE);
     assertThat(result.movementCategory()).isEqualTo(category);
   }
 
@@ -195,6 +209,7 @@ class ExerciseMapperTest {
     assertThat(result).isNotNull();
     assertThat(result.id()).isEqualTo(7L);
     assertThat(result.name()).isEqualTo("Dip");
+    assertThat(result.difficulty()).isNull();
     assertThat(result.movementCategory()).isNull();
   }
 
@@ -225,7 +240,7 @@ class ExerciseMapperTest {
   @DisplayName("Should map progression node dto with resolved category for single primary muscle")
   void toProgressionNodeDto_singlePrimaryMuscle_returnsNodeWithCategory(PushPull category) {
     // given
-    Exercise entity = exercise(9L, "Planche Lean", "Isometric lean");
+    Exercise entity = exercise(9L, "Planche Lean", "Isometric lean", Difficulty.ADVANCED);
     Muscle primary = muscle(17L, "Anterior Deltoid", category, UpperLower.UPPER);
     List<ExerciseMuscle> muscles =
         List.of(exerciseMuscle(primary, MuscleRole.PRIMARY, EngagementType.ISOMETRIC));
@@ -237,6 +252,7 @@ class ExerciseMapperTest {
     assertThat(result).isNotNull();
     assertThat(result.exerciseId()).isEqualTo(9L);
     assertThat(result.name()).isEqualTo("Planche Lean");
+    assertThat(result.difficulty()).isEqualTo(Difficulty.ADVANCED);
     assertThat(result.movementCategory()).isEqualTo(category);
   }
 
@@ -253,7 +269,26 @@ class ExerciseMapperTest {
     assertThat(result).isNotNull();
     assertThat(result.exerciseId()).isEqualTo(10L);
     assertThat(result.name()).isEqualTo("Front Lever");
+    assertThat(result.difficulty()).isNull();
     assertThat(result.movementCategory()).isNull();
+  }
+
+  @ParameterizedTest
+  @EnumSource(Difficulty.class)
+  @DisplayName("Should map all Difficulty enum values across exercise and progression DTOs")
+  void mappers_allDifficultyValues_areMappedCorrectly(Difficulty difficulty) {
+    // given
+    Exercise entity = exercise(42L, "Skill", "Skill description", difficulty);
+
+    // when
+    ExerciseDetailsDto details = ExerciseMapper.toExerciseDetailsDto(entity, List.of());
+    ExerciseSummaryDto summary = ExerciseMapper.toExerciseSummaryDto(entity, List.of());
+    ProgressionNodeDto node = ExerciseMapper.toProgressionNodeDto(entity, List.of());
+
+    // then
+    assertThat(details.difficulty()).isEqualTo(difficulty);
+    assertThat(summary.difficulty()).isEqualTo(difficulty);
+    assertThat(node.difficulty()).isEqualTo(difficulty);
   }
 
   @Test
@@ -277,9 +312,12 @@ class ExerciseMapperTest {
   @DisplayName("Should map progression graph dto with nodes and edges when both are provided")
   void toProgressionGraphDto_validNodesAndProgressions_returnsMappedGraph() {
     // given
-    ProgressionNodeDto node1 = new ProgressionNodeDto(1L, "Incline Push-up", PushPull.PUSH);
-    ProgressionNodeDto node2 = new ProgressionNodeDto(2L, "Push-up", PushPull.PUSH);
-    ProgressionNodeDto node3 = new ProgressionNodeDto(3L, "Diamond Push-up", PushPull.PUSH);
+    ProgressionNodeDto node1 =
+        new ProgressionNodeDto(1L, "Incline Push-up", Difficulty.FOUNDATION, PushPull.PUSH);
+    ProgressionNodeDto node2 =
+        new ProgressionNodeDto(2L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH);
+    ProgressionNodeDto node3 =
+        new ProgressionNodeDto(3L, "Diamond Push-up", Difficulty.INTERMEDIATE, PushPull.PUSH);
     List<ProgressionNodeDto> nodes = List.of(node1, node2, node3);
 
     Exercise ex1 = exercise(1L, "Incline Push-up", null);
@@ -318,7 +356,8 @@ class ExerciseMapperTest {
   @DisplayName("Should preserve nodes and return empty edges when progressions is null")
   void toProgressionGraphDto_validNodesAndNullProgressions_returnsNodesAndEmptyEdges() {
     // given
-    ProgressionNodeDto node = new ProgressionNodeDto(1L, "Push-up", PushPull.PUSH);
+    ProgressionNodeDto node =
+        new ProgressionNodeDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH);
     List<ProgressionNodeDto> nodes = List.of(node);
 
     // when
@@ -351,8 +390,10 @@ class ExerciseMapperTest {
   @DisplayName("Should map progression graph dto when progressions are provided as a Set")
   void toProgressionGraphDto_setOfProgressions_returnsMappedGraph() {
     // given
-    ProgressionNodeDto node1 = new ProgressionNodeDto(1L, "Pull-up", PushPull.PULL);
-    ProgressionNodeDto node2 = new ProgressionNodeDto(2L, "Weighted Pull-up", PushPull.PULL);
+    ProgressionNodeDto node1 =
+        new ProgressionNodeDto(1L, "Pull-up", Difficulty.INTERMEDIATE, PushPull.PULL);
+    ProgressionNodeDto node2 =
+        new ProgressionNodeDto(2L, "Weighted Pull-up", Difficulty.ADVANCED, PushPull.PULL);
     Exercise parent = exercise(1L, "Pull-up", null);
     Exercise child = exercise(2L, "Weighted Pull-up", null);
     Set<ExerciseProgression> progressions = Set.of(progression(104L, parent, child));

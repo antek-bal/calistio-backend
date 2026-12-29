@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import app.calistio.backend.dto.exercise.ExerciseDetailsDto;
 import app.calistio.backend.dto.exercise.ExerciseMuscleDto;
 import app.calistio.backend.dto.exercise.ExerciseSummaryDto;
+import app.calistio.backend.entity.Difficulty;
 import app.calistio.backend.entity.EngagementType;
 import app.calistio.backend.entity.Exercise;
 import app.calistio.backend.entity.ExerciseMuscle;
@@ -35,8 +36,14 @@ class ExerciseServiceTest {
 
   @InjectMocks private ExerciseService exerciseService;
 
-  private static Exercise exercise(Long id, String name, String description) {
-    return Exercise.builder().id(id).name(name).description(description).build();
+  private static Exercise exercise(
+      Long id, String name, String description, Difficulty difficulty) {
+    return Exercise.builder()
+        .id(id)
+        .name(name)
+        .description(description)
+        .difficulty(difficulty)
+        .build();
   }
 
   private static Muscle muscle(Long id, String name, PushPull pushPull, UpperLower upperLower) {
@@ -52,9 +59,9 @@ class ExerciseServiceTest {
   @DisplayName("Should return all exercises with resolved, conflicting, and null categories")
   void findAll_multipleExercises_mapsCategoriesCorrectly() {
     // given
-    Exercise pushUp = exercise(1L, "Push-up", "Chest exercise");
-    Exercise muscleUp = exercise(2L, "Muscle-up", "Pull and push");
-    Exercise unknown = exercise(3L, "Rest", "No muscles");
+    Exercise pushUp = exercise(1L, "Push-up", "Chest exercise", Difficulty.BEGINNER);
+    Exercise muscleUp = exercise(2L, "Muscle-up", "Pull and push", Difficulty.ADVANCED);
+    Exercise unknown = exercise(3L, "Rest", "No muscles", null);
 
     Muscle chest = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
     Muscle lats = muscle(20L, "Lats", PushPull.PULL, UpperLower.UPPER);
@@ -73,9 +80,9 @@ class ExerciseServiceTest {
     // then
     assertThat(result)
         .containsExactly(
-            new ExerciseSummaryDto(1L, "Push-up", PushPull.PUSH),
-            new ExerciseSummaryDto(2L, "Muscle-up", null),
-            new ExerciseSummaryDto(3L, "Rest", null));
+            new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH),
+            new ExerciseSummaryDto(2L, "Muscle-up", Difficulty.ADVANCED, null),
+            new ExerciseSummaryDto(3L, "Rest", null, null));
   }
 
   @Test
@@ -96,7 +103,7 @@ class ExerciseServiceTest {
   @DisplayName("Should return null categories when exercises have no muscle mappings")
   void findAll_noMuscleMappings_returnsNullCategories() {
     // given
-    Exercise pullUp = exercise(1L, "Pull-up", "Pull exercise");
+    Exercise pullUp = exercise(1L, "Pull-up", "Pull exercise", Difficulty.INTERMEDIATE);
     when(exerciseRepository.findAll()).thenReturn(List.of(pullUp));
     when(exerciseMuscleRepository.findAllWithMuscleAndExercise()).thenReturn(List.of());
 
@@ -104,14 +111,15 @@ class ExerciseServiceTest {
     List<ExerciseSummaryDto> result = exerciseService.findAll();
 
     // then
-    assertThat(result).containsExactly(new ExerciseSummaryDto(1L, "Pull-up", null));
+    assertThat(result)
+        .containsExactly(new ExerciseSummaryDto(1L, "Pull-up", Difficulty.INTERMEDIATE, null));
   }
 
   @Test
   @DisplayName("Should return exercise details with mapped muscles when found")
   void findById_existingExerciseWithMuscles_returnsDetailsDto() {
     // given
-    Exercise pushUp = exercise(1L, "Push-up", "Standard push-up");
+    Exercise pushUp = exercise(1L, "Push-up", "Standard push-up", Difficulty.BEGINNER);
     Muscle chest = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
     Muscle abs = muscle(20L, "Abs", PushPull.CORE, UpperLower.CORE);
 
@@ -132,6 +140,7 @@ class ExerciseServiceTest {
                 1L,
                 "Push-up",
                 "Standard push-up",
+                Difficulty.BEGINNER,
                 PushPull.PUSH,
                 List.of(
                     new ExerciseMuscleDto(10L, "Chest", MuscleRole.PRIMARY, EngagementType.DYNAMIC),
@@ -143,7 +152,7 @@ class ExerciseServiceTest {
   @DisplayName("Should return details with null category and empty muscles when none linked")
   void findById_existingExerciseWithoutMuscles_returnsEmptyMusclesAndNullCategory() {
     // given
-    Exercise plank = exercise(2L, "Plank", "Core hold");
+    Exercise plank = exercise(2L, "Plank", "Core hold", null);
     when(exerciseRepository.findById(2L)).thenReturn(Optional.of(plank));
     when(exerciseMuscleRepository.findAllByExerciseIdWithMuscle(2L)).thenReturn(List.of());
 
@@ -151,7 +160,8 @@ class ExerciseServiceTest {
     ExerciseDetailsDto result = exerciseService.findById(2L);
 
     // then
-    assertThat(result).isEqualTo(new ExerciseDetailsDto(2L, "Plank", "Core hold", null, List.of()));
+    assertThat(result)
+        .isEqualTo(new ExerciseDetailsDto(2L, "Plank", "Core hold", null, null, List.of()));
   }
 
   @Test
@@ -176,10 +186,10 @@ class ExerciseServiceTest {
     Muscle targetMuscle = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
     Muscle lats = muscle(20L, "Lats", PushPull.PULL, UpperLower.UPPER);
 
-    Exercise exPrimaryMatch = exercise(1L, "Push-up", null);
-    Exercise exSecondaryMatch = exercise(2L, "Pull-over", null);
-    Exercise exOtherMuscle = exercise(3L, "Pull-up", null);
-    Exercise exNoMuscles = exercise(4L, "Unmapped", null);
+    Exercise exPrimaryMatch = exercise(1L, "Push-up", null, Difficulty.BEGINNER);
+    Exercise exSecondaryMatch = exercise(2L, "Pull-over", null, Difficulty.INTERMEDIATE);
+    Exercise exOtherMuscle = exercise(3L, "Pull-up", null, Difficulty.INTERMEDIATE);
+    Exercise exNoMuscles = exercise(4L, "Unmapped", null, null);
 
     when(exerciseRepository.findAll())
         .thenReturn(List.of(exPrimaryMatch, exSecondaryMatch, exOtherMuscle, exNoMuscles));
@@ -197,15 +207,45 @@ class ExerciseServiceTest {
     // then
     assertThat(result)
         .containsExactly(
-            new ExerciseSummaryDto(1L, "Push-up", PushPull.PUSH),
-            new ExerciseSummaryDto(2L, "Pull-over", PushPull.PULL));
+            new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH),
+            new ExerciseSummaryDto(2L, "Pull-over", Difficulty.INTERMEDIATE, PushPull.PULL));
+  }
+
+  @Test
+  @DisplayName("Should filter exercises by muscleId and role while preserving category resolution")
+  void findByMuscleId_withRole_filtersByMuscleAndRole() {
+    // given
+    Muscle targetMuscle = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
+    Muscle lats = muscle(20L, "Lats", PushPull.PULL, UpperLower.UPPER);
+
+    Exercise exPrimaryMatch = exercise(1L, "Push-up", null, Difficulty.BEGINNER);
+    Exercise exSecondaryMatch = exercise(2L, "Pull-over", null, Difficulty.INTERMEDIATE);
+
+    when(exerciseRepository.findAll()).thenReturn(List.of(exPrimaryMatch, exSecondaryMatch));
+    when(exerciseMuscleRepository.findAllWithMuscleAndExercise())
+        .thenReturn(
+            List.of(
+                em(exPrimaryMatch, targetMuscle, MuscleRole.PRIMARY, EngagementType.DYNAMIC),
+                em(exSecondaryMatch, lats, MuscleRole.PRIMARY, EngagementType.DYNAMIC),
+                em(
+                    exSecondaryMatch,
+                    targetMuscle,
+                    MuscleRole.SECONDARY,
+                    EngagementType.ISOMETRIC)));
+
+    // when
+    List<ExerciseSummaryDto> result = exerciseService.findByMuscleId(10L, MuscleRole.PRIMARY);
+
+    // then
+    assertThat(result)
+        .containsExactly(new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH));
   }
 
   @Test
   @DisplayName("Should return empty list when no exercise targets the requested muscleId")
   void findByMuscleId_noMatchingMuscle_returnsEmptyList() {
     // given
-    Exercise pushUp = exercise(1L, "Push-up", null);
+    Exercise pushUp = exercise(1L, "Push-up", null, Difficulty.BEGINNER);
     Muscle chest = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
 
     when(exerciseRepository.findAll()).thenReturn(List.of(pushUp));

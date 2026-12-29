@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import app.calistio.backend.dto.exercise.ExerciseDetailsDto;
 import app.calistio.backend.dto.exercise.ExerciseMuscleDto;
 import app.calistio.backend.dto.exercise.ExerciseSummaryDto;
+import app.calistio.backend.entity.Difficulty;
 import app.calistio.backend.entity.EngagementType;
 import app.calistio.backend.entity.MuscleRole;
 import app.calistio.backend.entity.PushPull;
@@ -48,8 +49,8 @@ class ExerciseControllerTest {
     when(exerciseService.findAll())
         .thenReturn(
             List.of(
-                new ExerciseSummaryDto(1L, "Pull-up", PushPull.PULL),
-                new ExerciseSummaryDto(2L, "Push-up", PushPull.PUSH)));
+                new ExerciseSummaryDto(1L, "Pull-up", Difficulty.INTERMEDIATE, PushPull.PULL),
+                new ExerciseSummaryDto(2L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)));
 
     // when / then
     mockMvc
@@ -58,8 +59,10 @@ class ExerciseControllerTest {
         .andExpect(jsonPath("$.length()").value(2))
         .andExpect(jsonPath("$[0].id").value(1))
         .andExpect(jsonPath("$[0].name").value("Pull-up"))
+        .andExpect(jsonPath("$[0].difficulty").value("INTERMEDIATE"))
         .andExpect(jsonPath("$[0].movementCategory").value("PULL"))
         .andExpect(jsonPath("$[1].id").value(2))
+        .andExpect(jsonPath("$[1].difficulty").value("BEGINNER"))
         .andExpect(jsonPath("$[1].movementCategory").value("PUSH"));
 
     verify(exerciseService).findAll();
@@ -84,7 +87,8 @@ class ExerciseControllerTest {
   void getExercises_withMuscleId_returnsFilteredExercises() throws Exception {
     // given
     when(exerciseService.findByMuscleId(3L))
-        .thenReturn(List.of(new ExerciseSummaryDto(1L, "Push-up", PushPull.PUSH)));
+        .thenReturn(
+            List.of(new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)));
 
     // when / then
     mockMvc
@@ -92,9 +96,31 @@ class ExerciseControllerTest {
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.length()").value(1))
         .andExpect(jsonPath("$[0].id").value(1))
-        .andExpect(jsonPath("$[0].name").value("Push-up"));
+        .andExpect(jsonPath("$[0].name").value("Push-up"))
+        .andExpect(jsonPath("$[0].difficulty").value("BEGINNER"));
 
     verify(exerciseService).findByMuscleId(3L);
+    verify(exerciseService, never()).findAll();
+  }
+
+  @Test
+  @DisplayName("Should call findByMuscleId with role when both muscleId and role are set")
+  void getExercises_withMuscleIdAndRole_returnsFilteredExercises() throws Exception {
+    // given
+    when(exerciseService.findByMuscleId(3L, MuscleRole.PRIMARY))
+        .thenReturn(
+            List.of(new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)));
+
+    // when / then
+    mockMvc
+        .perform(get("/api/exercises").param("muscleId", "3").param("role", "PRIMARY"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].id").value(1))
+        .andExpect(jsonPath("$[0].name").value("Push-up"))
+        .andExpect(jsonPath("$[0].difficulty").value("BEGINNER"));
+
+    verify(exerciseService).findByMuscleId(3L, MuscleRole.PRIMARY);
     verify(exerciseService, never()).findAll();
   }
 
@@ -120,6 +146,7 @@ class ExerciseControllerTest {
             1L,
             "Push-up",
             "Classic push-up",
+            Difficulty.BEGINNER,
             PushPull.PUSH,
             List.of(
                 new ExerciseMuscleDto(10L, "Chest", MuscleRole.PRIMARY, EngagementType.DYNAMIC)));
@@ -132,6 +159,7 @@ class ExerciseControllerTest {
         .andExpect(jsonPath("$.id").value(1))
         .andExpect(jsonPath("$.name").value("Push-up"))
         .andExpect(jsonPath("$.description").value("Classic push-up"))
+        .andExpect(jsonPath("$.difficulty").value("BEGINNER"))
         .andExpect(jsonPath("$.movementCategory").value("PUSH"))
         .andExpect(jsonPath("$.muscles[0].muscleId").value(10))
         .andExpect(jsonPath("$.muscles[0].muscleName").value("Chest"))

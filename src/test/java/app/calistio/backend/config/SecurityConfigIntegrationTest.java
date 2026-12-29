@@ -175,28 +175,33 @@ class SecurityConfigIntegrationTest {
   @ParameterizedTest
   @ValueSource(strings = {"/api/users/me", "/api/exercises", "/api/muscles", "/api/progression"})
   @DisplayName("Should block unauthenticated access to protected /api/** endpoints")
-  void protectedEndpoints_withoutToken_returns403(String path) throws Exception {
-    mockMvc.perform(get(path)).andExpect(status().isForbidden());
+  void protectedEndpoints_withoutToken_returns401(String path) throws Exception {
+    mockMvc
+        .perform(get(path))
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.status").value(401));
   }
 
   @Test
   @DisplayName("Should reject invalid Bearer token on protected endpoint")
-  void protectedEndpoint_withInvalidToken_returns403() throws Exception {
+  void protectedEndpoint_withInvalidToken_returns401() throws Exception {
     mockMvc
         .perform(get("/api/users/me").header("Authorization", "Bearer invalid.jwt.token"))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.status").value(401));
   }
 
   @Test
   @DisplayName("Should reject valid Bearer token when user no longer exists in database")
-  void protectedEndpoint_withTokenForMissingUser_returns403() throws Exception {
+  void protectedEndpoint_withTokenForMissingUser_returns401() throws Exception {
     AppUser ghostUser =
         AppUser.builder().id(999_999L).username("ghost_user").email("ghost@example.com").build();
     String token = jwtService.generateToken(ghostUser);
 
     mockMvc
         .perform(get("/api/users/me").header("Authorization", "Bearer " + token))
-        .andExpect(status().isForbidden());
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.status").value(401));
   }
 
   @Test
