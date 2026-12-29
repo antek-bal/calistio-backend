@@ -212,6 +212,36 @@ class ExerciseServiceTest {
   }
 
   @Test
+  @DisplayName("Should filter exercises by muscleId and role while preserving category resolution")
+  void findByMuscleId_withRole_filtersByMuscleAndRole() {
+    // given
+    Muscle targetMuscle = muscle(10L, "Chest", PushPull.PUSH, UpperLower.UPPER);
+    Muscle lats = muscle(20L, "Lats", PushPull.PULL, UpperLower.UPPER);
+
+    Exercise exPrimaryMatch = exercise(1L, "Push-up", null, Difficulty.BEGINNER);
+    Exercise exSecondaryMatch = exercise(2L, "Pull-over", null, Difficulty.INTERMEDIATE);
+
+    when(exerciseRepository.findAll()).thenReturn(List.of(exPrimaryMatch, exSecondaryMatch));
+    when(exerciseMuscleRepository.findAllWithMuscleAndExercise())
+        .thenReturn(
+            List.of(
+                em(exPrimaryMatch, targetMuscle, MuscleRole.PRIMARY, EngagementType.DYNAMIC),
+                em(exSecondaryMatch, lats, MuscleRole.PRIMARY, EngagementType.DYNAMIC),
+                em(
+                    exSecondaryMatch,
+                    targetMuscle,
+                    MuscleRole.SECONDARY,
+                    EngagementType.ISOMETRIC)));
+
+    // when
+    List<ExerciseSummaryDto> result = exerciseService.findByMuscleId(10L, MuscleRole.PRIMARY);
+
+    // then
+    assertThat(result)
+        .containsExactly(new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH));
+  }
+
+  @Test
   @DisplayName("Should return empty list when no exercise targets the requested muscleId")
   void findByMuscleId_noMatchingMuscle_returnsEmptyList() {
     // given

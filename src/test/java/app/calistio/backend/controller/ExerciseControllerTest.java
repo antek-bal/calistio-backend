@@ -104,6 +104,27 @@ class ExerciseControllerTest {
   }
 
   @Test
+  @DisplayName("Should call findByMuscleId with role when both muscleId and role are set")
+  void getExercises_withMuscleIdAndRole_returnsFilteredExercises() throws Exception {
+    // given
+    when(exerciseService.findByMuscleId(3L, MuscleRole.PRIMARY))
+        .thenReturn(
+            List.of(new ExerciseSummaryDto(1L, "Push-up", Difficulty.BEGINNER, PushPull.PUSH)));
+
+    // when / then
+    mockMvc
+        .perform(get("/api/exercises").param("muscleId", "3").param("role", "PRIMARY"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.length()").value(1))
+        .andExpect(jsonPath("$[0].id").value(1))
+        .andExpect(jsonPath("$[0].name").value("Push-up"))
+        .andExpect(jsonPath("$[0].difficulty").value("BEGINNER"));
+
+    verify(exerciseService).findByMuscleId(3L, MuscleRole.PRIMARY);
+    verify(exerciseService, never()).findAll();
+  }
+
+  @Test
   @DisplayName("Should return empty array when no exercises match muscleId")
   void getExercises_withNonMatchingMuscleId_returnsEmptyArray() throws Exception {
     // given
