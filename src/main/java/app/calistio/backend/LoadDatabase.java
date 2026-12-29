@@ -12,28 +12,38 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 class LoadDatabase {
   private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
 
   @Bean
-  CommandLineRunner initUsers(UserRepository repository) {
+  @Order(0)
+  CommandLineRunner initUsers(UserRepository repository, PasswordEncoder passwordEncoder) {
     return args -> {
-      log.info(
-          "Preloading "
-              + repository.save(
-                  AppUser.builder()
-                      .username("jdoe1")
-                      .email("johndoe@example.com")
-                      .password("password123")
-                      .build()));
+      if (repository.count() > 0) {
+        return;
+      }
+      AppUser saved =
+          repository.save(
+              AppUser.builder()
+                  .username("jdoe1")
+                  .email("johndoe@example.com")
+                  .password(passwordEncoder.encode("password123"))
+                  .build());
+      log.info("Preloaded default user: {}", saved.getUsername());
     };
   }
 
   @Bean
+  @Order(1)
   CommandLineRunner initMuscles(MuscleRepository repository) {
     return args -> {
+      if (repository.count() > 0) {
+        return;
+      }
       List<Muscle> muscles =
           List.of(
               // UPPER - PUSH
@@ -159,8 +169,12 @@ class LoadDatabase {
   }
 
   @Bean
+  @Order(2)
   CommandLineRunner initExercises(ExerciseRepository repository) {
     return args -> {
+      if (repository.count() > 0) {
+        return;
+      }
       List<Exercise> exercises =
           List.of(
               // STATIC: CORE BASE
@@ -986,11 +1000,15 @@ class LoadDatabase {
   }
 
   @Bean
+  @Order(3)
   CommandLineRunner initExerciseMuscles(
       ExerciseRepository exerciseRepository,
       MuscleRepository muscleRepository,
       ExerciseMuscleRepository exerciseMuscleRepository) {
     return args -> {
+      if (exerciseMuscleRepository.count() > 0) {
+        return;
+      }
       Map<String, Exercise> exercises =
           exerciseRepository.findAll().stream()
               .collect(Collectors.toMap(Exercise::getName, e -> e));
@@ -2843,9 +2861,13 @@ class LoadDatabase {
   }
 
   @Bean
+  @Order(4)
   CommandLineRunner initExerciseProgressions(
       ExerciseRepository exerciseRepository, ExerciseProgressionRepository progressionRepository) {
     return args -> {
+      if (progressionRepository.count() > 0) {
+        return;
+      }
       Map<String, Exercise> exercises =
           exerciseRepository.findAll().stream()
               .collect(Collectors.toMap(Exercise::getName, e -> e));
